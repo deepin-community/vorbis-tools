@@ -25,6 +25,7 @@
 #include <assert.h>
 #include <errno.h>
 #include <iconv.h>
+#include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -117,11 +118,12 @@ int iconvert(const char *fromcode, const char *tocode,
       break;
     if (obl < 6) {
       /* Enlarge the buffer */
+      ptrdiff_t obcount = ob - utfbuf;
       utflen *= 2;
       newbuf = (char *)realloc(utfbuf, utflen);
       if (!newbuf)
 	goto fail;
-      ob = (ob - utfbuf) + newbuf;
+      ob = newbuf + obcount;
       obl = utflen - (ob - newbuf);
       utfbuf = newbuf;
     }
@@ -135,18 +137,19 @@ int iconvert(const char *fromcode, const char *tocode,
   }
 
   if (cd2 == (iconv_t)(-1)) {
+    ptrdiff_t obcount = ob - utfbuf;
     /* The target encoding was UTF-8 */
     if (tolen)
-      *tolen = ob - utfbuf;
+      *tolen = obcount;
     if (!to) {
       free(utfbuf);
       iconv_close(cd1);
       return ret;
     }
-    newbuf = (char *)realloc(utfbuf, (ob - utfbuf) + 1);
+    newbuf = (char *)realloc(utfbuf, obcount + 1);
     if (!newbuf)
       goto fail;
-    ob = (ob - utfbuf) + newbuf;
+    ob = newbuf + obcount;
     *ob = '\0';
     *to = newbuf;
     iconv_close(cd1);

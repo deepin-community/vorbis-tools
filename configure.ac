@@ -4,7 +4,7 @@ dnl ------------------------------------------------
 dnl Initialization
 dnl ------------------------------------------------
 
-AC_INIT([vorbis-tools],[1.4.2],[vorbis-dev@xiph.org])
+AC_INIT([vorbis-tools],[1.4.3],[vorbis-dev@xiph.org])
 
 AC_CONFIG_SRCDIR(oggenc/encode.c)
 AC_CONFIG_MACRO_DIR([m4])
@@ -33,7 +33,7 @@ CFLAGS="$cflags_save"
 
 AC_PROG_LIBTOOL
 
-ALL_LINGUAS="be cs da en_GB eo es fr hr hu nl pl ro ru sk sv uk vi"
+ALL_LINGUAS="be cs da de en_GB eo es fr hr hu id ka nb nl pl ro ru sk sl sr sv uk vi "
 AM_GNU_GETTEXT
 
 dnl --------------------------------------------------
@@ -106,6 +106,22 @@ AC_ARG_ENABLE(vorbiscomment, [  --disable-vorbiscomment   Skip building vorbisco
 AC_ARG_WITH(flac,     [  --without-flac     Do not compile FLAC support], build_flac="$withval", build_flac="yes")
 AC_ARG_WITH(speex,    [  --without-speex    Do not compile Speex support], build_speex="$withval", build_speex="yes")
 AC_ARG_WITH(kate,     [  --without-kate     Do not compile Kate support], build_kate="$withval", build_kate="yes")
+
+
+dnl --------------------------------------------------
+dnl some debug facilities
+dnl --------------------------------------------------
+AC_ARG_ENABLE(gcc-sanitizers,
+    AS_HELP_STRING([--enable-gcc-sanitizers], [Enable GCC sanitizers]),
+    [ ac_enable_gcc_sanitizers=$enableval ], [ ac_enable_gcc_sanitizers=no] )
+
+if test "$GCC" && test "x${ac_enable_gcc_sanitizers}" = xyes; then
+  CFLAGS="${CFLAGS} -fsanitize=address -fsanitize=undefined -g"
+  LDFLAGS="${CFLAGS} -fsanitize=address"
+
+  TEST_ENV="env UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1"
+  AC_SUBST(TEST_ENV)
+fi
 
 dnl --------------------------------------------------
 dnl Check for generally needed libraries
@@ -408,6 +424,7 @@ ogg123/Makefile
 vorbiscomment/Makefile
 vcut/Makefile
 ogginfo/Makefile
+tests/Makefile
 ])
 
 AC_CONFIG_HEADERS([config.h])
